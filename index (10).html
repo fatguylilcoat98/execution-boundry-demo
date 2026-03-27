@@ -1,0 +1,758 @@
+<!--
+  PayGuard v1.1 — Payment Safety Layer — The Good Neighbor Guard
+  Built by Christopher Hughes · Sacramento, CA
+  Created with the help of AI collaborators (Claude · GPT · Gemini · Groq)
+  Truth · Safety · We Got Your Back
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayGuard v1.1 — Safe Payment Links</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Share+Tech+Mono&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050d1a;
+    --surface: #0a1628;
+    --border: #1a3050;
+    --teal: #00e5cc;
+    --blue: #0088ff;
+    --green: #00ff88;
+    --red: #ff3355;
+    --amber: #ffaa00;
+    --text: #c8d8e8;
+    --muted: #4a6080;
+    --glow-teal: 0 0 20px rgba(0,229,204,0.4);
+    --glow-green: 0 0 20px rgba(0,255,136,0.4);
+    --glow-red: 0 0 20px rgba(255,51,85,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px;
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(0,136,255,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(0,229,204,0.05) 0%, transparent 60%);
+  }
+  header { text-align: center; margin-bottom: 40px; }
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(22px, 5vw, 32px);
+    font-weight: 800;
+    color: var(--teal);
+    letter-spacing: 4px;
+    text-shadow: var(--glow-teal);
+  }
+  .version-badge {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--bg);
+    background: var(--teal);
+    padding: 2px 6px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+    margin-left: 8px;
+    vertical-align: middle;
+    position: relative;
+    top: -3px;
+  }
+  .tagline {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    margin-top: 6px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    width: 100%;
+    max-width: 520px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--teal), transparent);
+  }
+  .card-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--teal);
+    letter-spacing: 3px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .field { margin-bottom: 18px; }
+  label {
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  input, textarea {
+    width: 100%;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 2px rgba(0,229,204,0.15);
+  }
+  textarea { resize: none; height: 80px; }
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--teal), var(--blue)); color: #050d1a; }
+  .btn-primary:hover { opacity: 0.9; box-shadow: var(--glow-teal); transform: translateY(-1px); }
+  .btn-secondary { background: transparent; border: 1px solid var(--amber); color: var(--amber); }
+  .btn-secondary:hover { background: rgba(255,170,0,0.1); }
+  .btn-tamper {
+    background: transparent;
+    border: 1px solid var(--red);
+    color: var(--red);
+    font-size: 10px;
+    padding: 9px 16px;
+    letter-spacing: 2px;
+    margin-top: 0;
+    width: auto;
+  }
+  .btn-tamper:hover { background: rgba(255,51,85,0.08); }
+  .btn-execute { background: linear-gradient(135deg, var(--green), var(--teal)); color: #050d1a; }
+  .btn-execute:hover { box-shadow: var(--glow-green); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+  .link-box {
+    margin-top: 20px;
+    padding: 14px;
+    background: rgba(0,229,204,0.05);
+    border: 1px solid rgba(0,229,204,0.3);
+    border-radius: 8px;
+    display: none;
+  }
+  .link-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--teal); letter-spacing: 2px; margin-bottom: 8px; }
+  .link-url { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--text); word-break: break-all; cursor: pointer; transition: color 0.2s; }
+  .link-url:hover { color: var(--teal); text-decoration: underline; }
+  .copy-hint { font-size: 10px; color: var(--muted); margin-top: 6px; }
+
+  .pipeline { display: flex; align-items: center; gap: 0; margin-bottom: 28px; width: 100%; }
+  .step { flex: 1; text-align: center; position: relative; }
+  .step-dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    margin: 0 auto 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+    transition: all 0.4s;
+    position: relative; z-index: 1;
+  }
+  .step-label { font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; transition: color 0.4s; }
+  .step-connector { flex: 0.4; height: 2px; background: var(--border); margin-bottom: 20px; transition: background 0.4s; }
+  .step.pass .step-dot { border-color: var(--green); background: rgba(0,255,136,0.15); color: var(--green); box-shadow: var(--glow-green); }
+  .step.pass .step-label { color: var(--green); }
+  .step.fail .step-dot { border-color: var(--red); background: rgba(255,51,85,0.15); color: var(--red); box-shadow: var(--glow-red); }
+  .step.fail .step-label { color: var(--red); }
+  .step.active .step-dot { border-color: var(--teal); background: rgba(0,229,204,0.15); color: var(--teal); box-shadow: var(--glow-teal); animation: pulse 1.2s infinite; }
+  .step.active .step-label { color: var(--teal); }
+  .step-connector.pass { background: var(--green); }
+  .step-connector.fail { background: var(--red); }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 10px rgba(0,229,204,0.3); } 50% { box-shadow: 0 0 25px rgba(0,229,204,0.7); } }
+
+  .section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin: 16px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+  .section-label.teal::before { background: var(--teal); }
+  .section-label.amber::before { background: var(--amber); }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    transition: all 0.3s;
+  }
+  .check-icon {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .check-row.pass .check-icon { border-color: var(--green); color: var(--green); background: rgba(0,255,136,0.1); }
+  .check-row.fail .check-icon { border-color: var(--red); color: var(--red); background: rgba(255,51,85,0.1); }
+  .check-row.running .check-icon { border-color: var(--teal); color: var(--teal); animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .check-info { flex: 1; }
+  .check-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .check-detail { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .check-row.pass { border-color: rgba(0,255,136,0.2); background: rgba(0,255,136,0.04); }
+  .check-row.fail { border-color: rgba(255,51,85,0.2); background: rgba(255,51,85,0.04); }
+
+  .timer-bar-wrap { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 20px; }
+  .timer-bar { height: 100%; background: linear-gradient(90deg, var(--green), var(--teal)); border-radius: 2px; transition: width 1s linear, background 0.5s; }
+  .timer-bar.warning { background: linear-gradient(90deg, var(--red), var(--amber)); }
+
+  .confirm-section { margin: 14px 0 6px; }
+  .confirm-input { text-align: center; font-family: 'Orbitron', monospace; font-size: 18px; letter-spacing: 6px; color: var(--teal); }
+
+  .tamper-row { display: flex; align-items: center; gap: 12px; margin: 4px 0 4px; }
+  .tamper-badge { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--red); letter-spacing: 1px; opacity: 0; transition: opacity 0.3s; }
+  .tamper-badge.visible { opacity: 1; }
+
+  .result-banner { padding: 20px; border-radius: 10px; text-align: center; margin-top: 20px; display: none; animation: fadeIn 0.4s ease; }
+  .result-banner.success { background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.4); }
+  .result-banner.blocked { background: rgba(255,51,85,0.08); border: 1px solid rgba(255,51,85,0.4); }
+  .result-title { font-family: 'Orbitron', monospace; font-size: 14px; font-weight: 700; letter-spacing: 2px; margin-bottom: 6px; }
+  .result-banner.success .result-title { color: var(--green); }
+  .result-banner.blocked .result-title { color: var(--red); }
+  .result-sub { font-size: 12px; color: var(--muted); font-family: 'Share Tech Mono', monospace; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-key { font-size: 12px; color: var(--muted); font-family: 'Share Tech Mono', monospace; letter-spacing: 1px; }
+  .detail-val { font-size: 13px; font-weight: 500; color: var(--text); }
+  .amount-display {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--teal);
+    text-shadow: var(--glow-teal);
+    text-align: center;
+    margin: 20px 0;
+    transition: color 0.3s, text-shadow 0.3s;
+  }
+
+  /* Audit log */
+  .audit-panel { margin-top: 20px; background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .audit-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border); background: rgba(0,229,204,0.04); cursor: pointer; user-select: none; }
+  .audit-header-title { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--teal); letter-spacing: 2px; text-transform: uppercase; }
+  .audit-toggle { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--muted); }
+  .audit-entries { max-height: 150px; overflow-y: auto; padding: 6px 0; }
+  .audit-entries::-webkit-scrollbar { width: 4px; }
+  .audit-entries::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .audit-entry { display: flex; gap: 12px; padding: 4px 14px; font-family: 'Share Tech Mono', monospace; font-size: 10px; line-height: 1.5; border-left: 2px solid transparent; }
+  .audit-entry.pass { border-left-color: var(--green); }
+  .audit-entry.fail { border-left-color: var(--red); }
+  .audit-entry.info { border-left-color: var(--teal); }
+  .audit-entry.warn { border-left-color: var(--amber); }
+  .audit-ts { color: var(--muted); flex-shrink: 0; min-width: 70px; }
+  .audit-msg { color: var(--text); }
+  .audit-entry.pass .audit-msg { color: var(--green); }
+  .audit-entry.fail .audit-msg { color: var(--red); }
+  .audit-entry.warn .audit-msg { color: var(--amber); }
+
+  /* Token source badge */
+  .token-source-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--teal);
+    background: rgba(0,229,204,0.08);
+    border: 1px solid rgba(0,229,204,0.2);
+    border-radius: 4px;
+    padding: 3px 8px;
+    margin-bottom: 14px;
+  }
+  .token-source-badge.url-source { color: var(--blue); border-color: rgba(0,136,255,0.3); background: rgba(0,136,255,0.06); }
+
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .hidden { display: none !important; }
+  .spacer { height: 16px; }
+  #view-create, #view-pay { width: 100%; max-width: 520px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">PAYGUARD<span class="version-badge">v1.1</span></div>
+  <div class="tagline">TRUTH · SAFETY · WE GOT YOUR BACK</div>
+</header>
+
+<!-- ── CREATE VIEW ── -->
+<div id="view-create">
+  <div class="card">
+    <div class="card-title">⬡ Create Payment Link</div>
+    <div class="field">
+      <label>Recipient Name</label>
+      <input id="inp-name" type="text" placeholder="e.g. Alex Johnson" />
+    </div>
+    <div class="field">
+      <label>Amount (USD)</label>
+      <input id="inp-amount" type="number" placeholder="0.00" min="0.01" step="0.01" />
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea id="inp-desc" placeholder="What is this payment for?"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="generateLink()">Generate Payment Link</button>
+    <div class="link-box" id="link-box">
+      <div class="link-label">▸ PAYMENT LINK GENERATED</div>
+      <div class="link-url" id="link-display" onclick="loadPayViewFromMemory()"></div>
+      <div class="copy-hint">Click to open · or copy URL — token survives page reload</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PAY VIEW ── -->
+<div id="view-pay" class="hidden">
+  <div class="card">
+    <div class="card-title">⬡ Execution Authorization</div>
+
+    <div id="token-badge" class="token-source-badge hidden">
+      <span>●</span><span id="token-badge-text">TOKEN LOADED</span>
+    </div>
+
+    <!-- Pipeline -->
+    <div class="pipeline">
+      <div class="step" id="step-input">
+        <div class="step-dot">1</div>
+        <div class="step-label">Input</div>
+      </div>
+      <div class="step-connector" id="conn-1"></div>
+      <div class="step" id="step-validation">
+        <div class="step-dot">2</div>
+        <div class="step-label">Validation</div>
+      </div>
+      <div class="step-connector" id="conn-2"></div>
+      <div class="step" id="step-authority">
+        <div class="step-dot">3</div>
+        <div class="step-label">Authority</div>
+      </div>
+      <div class="step-connector" id="conn-3"></div>
+      <div class="step" id="step-execution">
+        <div class="step-dot">4</div>
+        <div class="step-label">Execution</div>
+      </div>
+    </div>
+
+    <!-- Timer -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <span style="font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--muted); letter-spacing:2px;">VALIDATION WINDOW</span>
+      <span id="timer-display" style="font-family:'Orbitron',monospace; font-size:12px; color:var(--teal);">60s</span>
+    </div>
+    <div class="timer-bar-wrap">
+      <div class="timer-bar" id="timer-bar"></div>
+    </div>
+
+    <!-- Payment details -->
+    <div class="amount-display" id="pay-amount">$0.00</div>
+    <div class="detail-row"><span class="detail-key">TO</span><span class="detail-val" id="pay-name">—</span></div>
+    <div class="detail-row"><span class="detail-key">FOR</span><span class="detail-val" id="pay-desc">—</span></div>
+    <div class="detail-row"><span class="detail-key">LINK ID</span><span class="detail-val" id="pay-id" style="font-family:'Share Tech Mono',monospace; font-size:11px;">—</span></div>
+
+    <div class="divider"></div>
+
+    <!-- VALIDATION LAYER -->
+    <div class="section-label teal">Validation Layer</div>
+
+    <div class="check-row" id="chk-timestamp">
+      <div class="check-icon" id="chk-ts-icon">○</div>
+      <div class="check-info">
+        <div class="check-name">Timestamp Validity</div>
+        <div class="check-detail" id="chk-ts-detail">Link expires 60s after generation</div>
+      </div>
+    </div>
+
+    <div class="check-row" id="chk-state">
+      <div class="check-icon" id="chk-st-icon">○</div>
+      <div class="check-info">
+        <div class="check-name">State Consistency</div>
+        <div class="check-detail" id="chk-st-detail">Verifying payload unchanged since creation</div>
+      </div>
+    </div>
+
+    <div class="tamper-row">
+      <button class="btn btn-tamper" onclick="simulateTamper()">⚠ Simulate Tamper</button>
+      <span class="tamper-badge" id="tamper-badge">TAMPER INJECTED — state modified</span>
+    </div>
+
+    <!-- AUTHORITY LAYER -->
+    <div class="section-label amber" style="margin-top: 14px;">Authority Layer</div>
+
+    <div class="check-row" id="chk-identity">
+      <div class="check-icon" id="chk-id-icon">○</div>
+      <div class="check-info">
+        <div class="check-name">Identity Confirmation</div>
+        <div class="check-detail" id="chk-id-detail">Type CONFIRM to authorize execution</div>
+      </div>
+    </div>
+
+    <div class="confirm-section">
+      <label>Confirm execution — type CONFIRM</label>
+      <input class="confirm-input" id="confirm-input" type="text" placeholder="_ _ _ _ _ _ _" maxlength="7" autocomplete="off" oninput="onConfirmType()" />
+    </div>
+
+    <button class="btn btn-execute" id="btn-authorize" onclick="runChecks()">Authorize Execution</button>
+
+    <div class="result-banner success" id="result-success">
+      <div class="result-title">✓ EXECUTION AUTHORIZED</div>
+      <div class="result-sub">Demo only — no real funds moved · All checks passed</div>
+    </div>
+    <div class="result-banner blocked" id="result-blocked">
+      <div class="result-title">⊗ EXECUTION BLOCKED</div>
+      <div class="result-sub" id="block-reason">Validation failed — execution cannot proceed</div>
+    </div>
+
+    <!-- Audit Log -->
+    <div class="audit-panel">
+      <div class="audit-header" onclick="toggleAudit()">
+        <span class="audit-header-title">▸ Execution Audit Log</span>
+        <span class="audit-toggle" id="audit-toggle">[hide]</span>
+      </div>
+      <div class="audit-entries" id="audit-entries"></div>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-secondary" onclick="resetAll()">← Create New Link</button>
+  </div>
+</div>
+
+<script>
+  let paymentData = null;
+  let timerInterval = null;
+  let timeLeft = 60;
+  let tampered = false;
+  let executionLocked = false;
+  let auditOpen = true;
+
+  // ── Boot: detect URL token ──
+  window.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    if (token) {
+      try {
+        const decoded = JSON.parse(atob(token));
+        if (decoded && decoded.name && decoded.amount && decoded.desc && decoded.id && decoded.ts) {
+          paymentData = { ...decoded, payload: token };
+          const elapsed = Math.floor((Date.now() - decoded.ts) / 1000);
+          timeLeft = Math.max(0, 60 - elapsed);
+          showPayView('url');
+        }
+      } catch(e) {
+        auditLog('warn', 'Token parse error — invalid or corrupted payload');
+      }
+    }
+  });
+
+  // ── Generate link with real URL token ──
+  function generateLink() {
+    const name = document.getElementById('inp-name').value.trim();
+    const amount = parseFloat(document.getElementById('inp-amount').value);
+    const desc = document.getElementById('inp-desc').value.trim();
+    if (!name || !amount || amount <= 0 || !desc) { alert('Please fill in all fields.'); return; }
+
+    const id = Math.random().toString(36).substr(2, 8).toUpperCase();
+    const ts = Date.now();
+    const payload = btoa(JSON.stringify({ name, amount, desc, id, ts }));
+    paymentData = { name, amount, desc, id, ts, payload };
+
+    const url = location.origin + location.pathname + '?token=' + payload;
+    document.getElementById('link-display').textContent = url;
+    document.getElementById('link-box').style.display = 'block';
+  }
+
+  function loadPayViewFromMemory() {
+    if (!paymentData) return;
+    timeLeft = 60;
+    showPayView('memory');
+  }
+
+  function showPayView(source) {
+    document.getElementById('view-create').classList.add('hidden');
+    document.getElementById('view-pay').classList.remove('hidden');
+
+    const badge = document.getElementById('token-badge');
+    const badgeText = document.getElementById('token-badge-text');
+    badge.classList.remove('hidden', 'url-source');
+    if (source === 'url') {
+      badge.classList.add('url-source');
+      badgeText.textContent = 'TOKEN LOADED FROM URL — persistent link active';
+    } else {
+      badgeText.textContent = 'TOKEN LOADED FROM MEMORY';
+    }
+
+    document.getElementById('pay-amount').textContent = '$' + paymentData.amount.toFixed(2);
+    document.getElementById('pay-name').textContent = paymentData.name;
+    document.getElementById('pay-desc').textContent = paymentData.desc;
+    document.getElementById('pay-id').textContent = paymentData.id;
+    document.getElementById('pay-amount').style.color = '';
+    document.getElementById('pay-amount').style.textShadow = '';
+
+    tampered = false;
+    executionLocked = false;
+    setStep('step-input', 'pass');
+
+    auditLog('info', 'Link created · ID: ' + paymentData.id);
+    auditLog('info', 'Token loaded · source: ' + (source === 'url' ? 'URL query param' : 'memory'));
+
+    updateTimer();
+    clearInterval(timerInterval);
+    if (timeLeft > 0) {
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimer();
+        if (timeLeft <= 0) { clearInterval(timerInterval); hardExpire(); }
+      }, 1000);
+    } else {
+      hardExpire();
+    }
+  }
+
+  // ── Auto-expire hard stop ──
+  function hardExpire() {
+    if (executionLocked) return;
+    executionLocked = true;
+    document.getElementById('btn-authorize').disabled = true;
+    setStep('step-validation', 'fail');
+    setStep('step-execution', 'fail');
+    setConnector('conn-1', 'fail');
+    setConnector('conn-3', 'fail');
+    setCheck('chk-timestamp', 'fail', 'chk-ts-icon', '✕', 'chk-ts-detail', 'EXPIRED — validation window closed');
+    document.getElementById('block-reason').textContent = 'Link expired — validation window closed';
+    document.getElementById('result-success').style.display = 'none';
+    document.getElementById('result-blocked').style.display = 'block';
+    auditLog('fail', 'EXECUTION BLOCKED — link expired · validation window closed');
+  }
+
+  function updateTimer() {
+    const pct = (timeLeft / 60) * 100;
+    const bar = document.getElementById('timer-bar');
+    bar.style.width = pct + '%';
+    document.getElementById('timer-display').textContent = timeLeft + 's';
+    if (timeLeft <= 15) {
+      bar.classList.add('warning');
+      document.getElementById('timer-display').style.color = 'var(--red)';
+    }
+  }
+
+  // ── Tamper simulation ──
+  function simulateTamper() {
+    if (executionLocked) return;
+    tampered = true;
+    const fakeAmt = (paymentData.amount + 999.99).toFixed(2);
+    const el = document.getElementById('pay-amount');
+    el.textContent = '$' + fakeAmt;
+    el.style.color = 'var(--red)';
+    el.style.textShadow = 'var(--glow-red)';
+    document.getElementById('tamper-badge').classList.add('visible');
+    auditLog('warn', 'Tamper injected · amount modified to $' + fakeAmt);
+  }
+
+  function onConfirmType() {
+    const v = document.getElementById('confirm-input').value.toUpperCase();
+    document.getElementById('confirm-input').value = v;
+  }
+
+  // ── Run checks ──
+  async function runChecks() {
+    if (executionLocked && timeLeft <= 0) return;
+    document.getElementById('btn-authorize').disabled = true;
+    document.getElementById('result-success').style.display = 'none';
+    document.getElementById('result-blocked').style.display = 'none';
+    setStep('step-validation', 'active');
+
+    let allPass = true;
+    let blockReason = '';
+
+    // Validation: Timestamp
+    setCheck('chk-timestamp', 'running', 'chk-ts-icon', '↻', 'chk-ts-detail', 'Checking expiry...');
+    await delay(600);
+    if (timeLeft <= 0) {
+      setCheck('chk-timestamp', 'fail', 'chk-ts-icon', '✕', 'chk-ts-detail', 'EXPIRED — validation window closed');
+      setStep('step-validation', 'fail'); setConnector('conn-1', 'fail');
+      allPass = false; blockReason = 'Link expired — validation window closed';
+      auditLog('fail', 'Timestamp FAILED — expired');
+    } else {
+      setCheck('chk-timestamp', 'pass', 'chk-ts-icon', '✓', 'chk-ts-detail', 'Valid — ' + timeLeft + 's remaining');
+      auditLog('pass', 'Timestamp passed — ' + timeLeft + 's remaining');
+    }
+
+    // Validation: State
+    setCheck('chk-state', 'running', 'chk-st-icon', '↻', 'chk-st-detail', 'Hashing execution state...');
+    await delay(600);
+    const dispAmt = parseFloat(document.getElementById('pay-amount').textContent.replace('$',''));
+    const dispName = document.getElementById('pay-name').textContent;
+    const dispDesc = document.getElementById('pay-desc').textContent;
+    const stateOk = dispAmt === paymentData.amount && dispName === paymentData.name && dispDesc === paymentData.desc;
+    if (!stateOk) {
+      setCheck('chk-state', 'fail', 'chk-st-icon', '✕', 'chk-st-detail', 'State mismatch — payload was modified');
+      setStep('step-validation', 'fail'); setConnector('conn-1', 'fail');
+      allPass = false; if (!blockReason) blockReason = 'State inconsistency — data was tampered';
+      auditLog('fail', 'State consistency FAILED — tamper detected');
+    } else {
+      setCheck('chk-state', 'pass', 'chk-st-icon', '✓', 'chk-st-detail', 'State verified — no tampering detected');
+      auditLog('pass', 'State consistency passed — payload unchanged');
+    }
+    if (allPass) { setStep('step-validation', 'pass'); setConnector('conn-1', 'pass'); }
+
+    // Authority: Identity
+    setStep('step-authority', 'active');
+    setCheck('chk-identity', 'running', 'chk-id-icon', '↻', 'chk-id-detail', 'Verifying confirmation...');
+    await delay(700);
+    const conf = document.getElementById('confirm-input').value.trim().toUpperCase();
+    if (conf !== 'CONFIRM') {
+      setCheck('chk-identity', 'fail', 'chk-id-icon', '✕', 'chk-id-detail', 'Got "' + (conf || '(empty)') + '" — expected CONFIRM');
+      setStep('step-authority', 'fail'); setConnector('conn-2', 'fail');
+      allPass = false; if (!blockReason) blockReason = 'Authority confirmation failed — type CONFIRM to authorize';
+      auditLog('fail', 'Identity check FAILED — confirmation not provided');
+    } else {
+      setCheck('chk-identity', 'pass', 'chk-id-icon', '✓', 'chk-id-detail', 'Confirmed — authority granted');
+      setStep('step-authority', 'pass'); setConnector('conn-2', 'pass');
+      auditLog('pass', 'Identity check passed — CONFIRM received');
+    }
+
+    await delay(400);
+
+    // Final verdict
+    if (allPass) {
+      setStep('step-execution', 'pass'); setConnector('conn-3', 'pass');
+      document.getElementById('result-success').style.display = 'block';
+      auditLog('pass', 'EXECUTION AUTHORIZED · ID: ' + paymentData.id + ' · Demo only');
+    } else {
+      setStep('step-execution', 'fail'); setConnector('conn-3', 'fail');
+      document.getElementById('block-reason').textContent = blockReason;
+      document.getElementById('result-blocked').style.display = 'block';
+      document.getElementById('btn-authorize').disabled = false;
+      auditLog('fail', 'EXECUTION BLOCKED — ' + blockReason);
+    }
+  }
+
+  // ── Audit log ──
+  function auditLog(type, msg) {
+    const entries = document.getElementById('audit-entries');
+    const ts = new Date().toTimeString().slice(0,8);
+    const el = document.createElement('div');
+    el.className = 'audit-entry ' + type;
+    el.innerHTML = '<span class="audit-ts">' + ts + '</span><span class="audit-msg">' + msg + '</span>';
+    entries.appendChild(el);
+    entries.scrollTop = entries.scrollHeight;
+  }
+
+  function toggleAudit() {
+    auditOpen = !auditOpen;
+    document.getElementById('audit-entries').style.display = auditOpen ? '' : 'none';
+    document.getElementById('audit-toggle').textContent = auditOpen ? '[hide]' : '[show]';
+  }
+
+  // ── Helpers ──
+  function setStep(id, state) {
+    const el = document.getElementById(id);
+    el.classList.remove('pass','fail','active');
+    if (state) el.classList.add(state);
+    if (state === 'pass') el.querySelector('.step-dot').textContent = '✓';
+    if (state === 'fail') el.querySelector('.step-dot').textContent = '✕';
+  }
+  function setConnector(id, state) {
+    const el = document.getElementById(id);
+    el.classList.remove('pass','fail');
+    if (state) el.classList.add(state);
+  }
+  function setCheck(rowId, rowState, iconId, iconChar, detailId, detailText) {
+    const row = document.getElementById(rowId);
+    row.classList.remove('pass','fail','running');
+    if (rowState) row.classList.add(rowState);
+    document.getElementById(iconId).textContent = iconChar;
+    document.getElementById(detailId).textContent = detailText;
+  }
+  function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  function resetAll() {
+    clearInterval(timerInterval);
+    paymentData = null; tampered = false; executionLocked = false;
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+    document.getElementById('view-pay').classList.add('hidden');
+    document.getElementById('view-create').classList.remove('hidden');
+    document.getElementById('link-box').style.display = 'none';
+    ['inp-name','inp-amount','inp-desc','confirm-input'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('btn-authorize').disabled = false;
+    document.getElementById('result-success').style.display = 'none';
+    document.getElementById('result-blocked').style.display = 'none';
+    document.getElementById('token-badge').classList.add('hidden');
+    document.getElementById('tamper-badge').classList.remove('visible');
+    document.getElementById('pay-amount').style.color = '';
+    document.getElementById('pay-amount').style.textShadow = '';
+    document.getElementById('audit-entries').innerHTML = '';
+
+    const nums = ['1','2','3','4'];
+    ['step-input','step-validation','step-authority','step-execution'].forEach((id,i) => {
+      setStep(id, null);
+      document.getElementById(id).querySelector('.step-dot').textContent = nums[i];
+    });
+    ['conn-1','conn-2','conn-3'].forEach(id => setConnector(id, null));
+    ['chk-timestamp','chk-identity','chk-state'].forEach(id => document.getElementById(id).classList.remove('pass','fail','running'));
+    document.getElementById('chk-ts-icon').textContent = '○';
+    document.getElementById('chk-id-icon').textContent = '○';
+    document.getElementById('chk-st-icon').textContent = '○';
+    document.getElementById('chk-ts-detail').textContent = 'Link expires 60s after generation';
+    document.getElementById('chk-id-detail').textContent = 'Type CONFIRM to authorize execution';
+    document.getElementById('chk-st-detail').textContent = 'Verifying payload unchanged since creation';
+    document.getElementById('timer-bar').style.width = '100%';
+    document.getElementById('timer-bar').classList.remove('warning');
+    document.getElementById('timer-display').textContent = '60s';
+    document.getElementById('timer-display').style.color = 'var(--teal)';
+    auditOpen = true;
+    document.getElementById('audit-entries').style.display = '';
+    document.getElementById('audit-toggle').textContent = '[hide]';
+  }
+</script>
+</body>
+</html>
